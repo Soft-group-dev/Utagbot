@@ -1882,6 +1882,7 @@ async def process_phone(message: Message, state: FSMContext):
     await client.connect()
     try:
         code_info = await client.send_code(phone)
+        logging.info("Telegram tasdiqlash kodi yetkazish turi: %s", code_info.type.name)
         active_auth_clients[user_id] = {"client": client, "phone_code_hash": code_info.phone_code_hash}
         await message.answer(
             "⚠️ **Kodni raqamlar orasiga nuqta qo'yib yuboring!** (Masalan: `5.4.3.2.1`)\n(Bekor qilish: '⬅️ Orqaga')",
@@ -1890,6 +1891,7 @@ async def process_phone(message: Message, state: FSMContext):
         )
         await state.set_state(UserbotAuth.waiting_for_code)
     except Exception as e:
+        logging.warning("Telegram tasdiqlash bosqichida xatolik: %s", type(e).__name__)
         await message.answer(f"Xatolik: {str(e)}", reply_markup=get_main_keyboard(user_id))
         await client.disconnect()
         await state.clear()
